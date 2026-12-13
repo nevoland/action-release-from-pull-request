@@ -1,6 +1,6 @@
 # Release from pull request
 
-🏷️ GitHub Action that versions, tags, publishes and releases an npm package from the title and description of its merged pull requests.
+📦 GitHub Action that versions, tags, publishes and releases an npm package from the title and description of its merged pull requests.
 
 - The pull request title, written as a [conventional commit](https://www.conventionalcommits.org) message, sets the version bump.
 - The `# Release notes` section of the pull request description becomes the notes of the GitHub release.

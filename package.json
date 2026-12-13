@@ -1,0 +1,33 @@
+{
+  "name": "action-release-from-pull-request",
+  "private": true,
+  "version": "0.0.0",
+  "description": "Version, tag, publish and release a package from the title and release notes of its merged pull requests",
+  "type": "module",
+  "author": "David Bonnet <david@bonnet.cc>",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/nevoland/action-release-from-pull-request.git"
+  },
+  "imports": {
+    "#lib": "./lib/main.ts"
+  },
+  "scripts": {
+    "dev:test": "vitest",
+    "test": "npm run lint && npm run format && vitest run",
+    "format": "oxfmt --check",
+    "format:fix": "oxfmt",
+    "lint": "oxlint && tsc --noEmit",
+    "lint:fix": "oxlint --fix && oxfmt"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "oxfmt": "^0.82.0",
+    "oxlint": "^1.97.0",
+    "typescript": "^7.0.2",
+    "vite": "^8.4.2",
+    "vite-plugin-module-list": "^3.0.0",
+    "vitest": "^5.1.2"
+  }
+}

@@ -1,0 +1,62 @@
+import { defineConfig } from "oxlint";
+
+export default defineConfig({
+  categories: {
+    correctness: "error",
+  },
+  env: {
+    node: true,
+  },
+  overrides: [
+    {
+      files: ["**/*.test.ts"],
+      plugins: ["vitest"],
+      rules: {
+        "vitest/no-commented-out-tests": "error",
+        "vitest/no-identical-title": "error",
+        "vitest/no-import-node-test": "error",
+      },
+    },
+  ],
+  plugins: ["typescript", "unicorn", "oxc", "import"],
+  rules: {
+    "arrow-body-style": ["error", "as-needed"],
+    curly: "error",
+    "default-case": "error",
+    eqeqeq: ["error", "always", { null: "never" }],
+    "func-names": ["error", "always"],
+    "id-length": [
+      "error",
+      {
+        exceptions: ["_", "a", "b", "fs", "i", "id", "io", "j", "on", "to"],
+        min: 3,
+        properties: "never",
+      },
+    ],
+    "import/extensions": ["error", "always", { ignorePackages: true }],
+    "import/no-duplicates": "error",
+    "no-console": ["error", { allow: ["warn", "error"] }],
+    "no-param-reassign": "error",
+    "no-sequences": "error",
+    "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
+    "no-var": "error",
+    "object-shorthand": ["error", "properties"],
+    "prefer-arrow-callback": ["error", { allowNamedFunctions: true }],
+    "prefer-const": "error",
+    "sort-imports": [
+      "error",
+      {
+        allowSeparatedGroups: true,
+        ignoreCase: false,
+        ignoreDeclarationSort: true,
+        ignoreMemberSort: false,
+        memberSyntaxSortOrder: ["none", "all", "multiple", "single"],
+      },
+    ],
+    "sort-keys": [
+      "error",
+      "asc",
+      { caseSensitive: false, minKeys: 2, natural: true },
+    ],
+  },
+});

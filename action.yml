@@ -1,0 +1,95 @@
+name: Release from pull request
+description: Version, tag, publish and release a package from the title and release notes of its merged pull requests
+author: David Bonnet
+branding:
+  icon: package
+  color: blue
+
+inputs:
+  mode:
+    description: "`release` publishes the pull requests merged since the previous tag, on push events. `check` validates the title and release notes of a pull request, on pull_request events."
+    default: release
+  npm-token:
+    description: Token of the package registry. Leave empty to use npm trusted publishing.
+    default: ""
+  github-token:
+    description: Token that reads the pull requests, creates the tag and creates the release.
+    default: ${{ github.token }}
+
+outputs:
+  version:
+    description: Released version, empty when nothing is released.
+    value: ${{ steps.compute.outputs.version }}
+  tag:
+    description: Tag of the released version, empty when nothing is released.
+    value: ${{ steps.compute.outputs.tag }}
+  dist-tag:
+    description: npm dist-tag of the released version.
+    value: ${{ steps.compute.outputs.dist-tag }}
+  release-url:
+    description: Address of the GitHub release, in release mode only.
+    value: ${{ steps.release.outputs.release-url }}
+
+runs:
+  using: composite
+  steps:
+    - name: Compute release
+      id: compute
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/main.ts"
+      env:
+        GITHUB_TOKEN: ${{ inputs.github-token }}
+        INPUT_MODE: ${{ inputs.mode }}
+    - name: Set package version
+      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      shell: bash
+      run: |
+        npm pkg set "version=$VERSION"
+        npm pkg delete private
+      env:
+        VERSION: ${{ steps.compute.outputs.version }}
+    - name: Create tag
+      id: tag
+      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      shell: bash
+      run: gh api "repos/$GITHUB_REPOSITORY/git/refs" -f "ref=refs/tags/$TAG" -f "sha=$GITHUB_SHA" --silent
+      env:
+        GH_TOKEN: ${{ inputs.github-token }}
+        TAG: ${{ steps.compute.outputs.tag }}
+    - name: Draft release
+      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      shell: bash
+      run: gh release create "$TAG" --verify-tag --draft --title "$TAG" --notes-file "$NOTES_FILE"
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        NOTES_FILE: ${{ steps.compute.outputs.notes-file }}
+        TAG: ${{ steps.compute.outputs.tag }}
+    - name: Publish package
+      id: publish
+      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      shell: bash
+      run: npm publish --tag "$DIST_TAG"
+      env:
+        DIST_TAG: ${{ steps.compute.outputs.dist-tag }}
+        NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
+    - name: Publish release
+      id: release
+      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      shell: bash
+      run: |
+        gh release edit "$TAG" --draft=false --latest="$LATEST"
+        echo "release-url=$(gh release view "$TAG" --json url --jq .url)" >> "$GITHUB_OUTPUT"
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        LATEST: ${{ steps.compute.outputs.latest }}
+        TAG: ${{ steps.compute.outputs.tag }}
+    - name: Remove tag and release
+      if: failure() && steps.tag.outcome == 'success' && steps.publish.outcome != 'success'
+      shell: bash
+      run: gh release delete "$TAG" --cleanup-tag --yes || gh api --method DELETE "repos/$GITHUB_REPOSITORY/git/refs/tags/$TAG" --silent
+      env:
+        GH_REPO: ${{ github.repository }}
+        GH_TOKEN: ${{ inputs.github-token }}
+        TAG: ${{ steps.compute.outputs.tag }}

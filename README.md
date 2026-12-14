@@ -2,7 +2,7 @@
 
 📦 GitHub Action that versions, tags, publishes and releases an npm package from the title and description of its merged pull requests.
 
-- The pull request title, written as a [conventional commit](https://www.conventionalcommits.org) message, sets the version bump.
+- The pull request title, written as a [conventional commit](https://www.conventionalcommits.org) message, sets the version bump and the title of the GitHub release.
 - The `# Release notes` section of the pull request description becomes the notes of the GitHub release.
 - Every merge into the default branch, or into a maintenance branch, publishes a new version when its changes call for one.
 - Nothing is ever committed: versions come from git tags, so the branches can stay protected.
@@ -94,16 +94,35 @@ jobs:
 
 ### Title
 
-The title follows the format `type(scope)!: description`, where the scope is optional and `!` marks a breaking change. The type sets the version bump:
+The title follows the format `type(scope)!: description`, where the scope is optional and `!` marks a breaking change. The type sets the version bump and the label that starts the title of the GitHub release:
 
-| Type                                                                  | Release |
-| --------------------------------------------------------------------- | ------- |
-| any type followed by `!`                                              | major   |
-| `feat`                                                                | minor   |
-| `fix`, `perf`                                                         | patch   |
-| `build`, `chore`, `ci`, `docs`, `refactor`, `revert`, `style`, `test` | none    |
+| Type                     | Release | Label                   |
+| ------------------------ | ------- | ----------------------- |
+| any type followed by `!` | major   | label of the type       |
+| `feat`                   | minor   | New feature             |
+| `fix`                    | patch   | Bug fix                 |
+| `perf`                   | patch   | Performance improvement |
+| `build`                  | none    | Build                   |
+| `chore`                  | none    | Maintenance             |
+| `ci`                     | none    | Continuous integration  |
+| `docs`                   | none    | Documentation           |
+| `refactor`               | none    | Refactoring             |
+| `revert`                 | none    | Revert                  |
+| `style`                  | none    | Code style              |
+| `test`                   | none    | Tests                   |
 
 Any other title fails the check.
+
+The release title is the label, followed between parentheses by the scope and by "breaking change" for a breaking change, then by the description as written:
+
+| Pull request title                      | Release title                                             |
+| --------------------------------------- | --------------------------------------------------------- |
+| `feat: add the timeout option`          | New feature: add the timeout option                       |
+| `fix(parser): handle empty input`       | Bug fix (parser): handle empty input                      |
+| `feat!: drop Node 20`                   | New feature (breaking change): drop Node 20               |
+| `refactor(parser)!: rename the options` | Refactoring (parser, breaking change): rename the options |
+
+A change is breaking when its title has `!`, or when its release notes mention `BREAKING CHANGE` or `BREAKING-CHANGE`.
 
 ### Release notes
 
@@ -126,7 +145,7 @@ BREAKING CHANGE: `fetchAll` now rejects after 30 seconds by default.
 - `BREAKING CHANGE` or `BREAKING-CHANGE` anywhere in the section releases a major version, whatever the title.
 - Headings may use `##` and lower levels freely. Headings inside fenced code blocks are ignored.
 
-The notes of the GitHub release are the notes of each pull request merged since the previous release, oldest first, each followed by the number of its pull request.
+The notes of the GitHub release are the notes of each pull request merged since the previous release, oldest first, each followed by the number of its pull request. Its title is the release title of the pull request with the highest version bump, the oldest one on a tie, followed by the number of the other releasing pull requests, such as "New feature: add the timeout option, and 2 more changes".
 
 ## Versions
 
@@ -156,7 +175,7 @@ A change that would leave the range of the branch, such as a `feat` pull request
 1. The action lists the commits since the previous tag, finds their merged pull requests, and combines their version bumps and release notes. Pull requests merged during a cancelled or failed run are therefore released by the next one.
 2. It sets the version in `package.json`, and removes `private`.
 3. It creates the `vX.Y.Z` tag on the released commit.
-4. It creates a draft GitHub release on that tag, with the release notes.
+4. It creates a draft GitHub release on that tag, with the release title and notes.
 5. It publishes the package with the dist-tag of the branch.
 6. It publishes the GitHub release.
 
@@ -179,7 +198,7 @@ If a step fails before the package is published, the action deletes the tag and 
 | `dist-tag`    | npm dist-tag of the released version.                        |
 | `release-url` | Address of the GitHub release, in release mode only.         |
 
-In check mode, the outputs are empty. The job summary shows whether merging the pull request releases a major, minor or patch version, with its release notes. The exact version is computed when the pull request is merged, since it depends on the pull requests merged before.
+In check mode, the outputs are empty. The job summary shows whether merging the pull request releases a major, minor or patch version, with its release title and notes. The exact version is computed when the pull request is merged, since it depends on the pull requests merged before.
 
 ## Development
 

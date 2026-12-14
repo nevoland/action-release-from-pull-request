@@ -46,7 +46,9 @@ async function release(): Promise<void> {
     );
   }
   if (pullRequest !== undefined) {
-    const { bump, notes } = combineChanges([analyzePullRequest(pullRequest)]);
+    const { bump, notes, title } = combineChanges([
+      analyzePullRequest(pullRequest),
+    ]);
     if (bump === undefined) {
       report(
         "### No release\n\nMerging this pull request releases no new version.",
@@ -55,7 +57,7 @@ async function release(): Promise<void> {
     }
     checkBump(bump, branch);
     report(
-      `### Release\n\nMerging this pull request releases a ${bump} version with the npm dist-tag \`${branch.distTag}\`.\n\n${notes}`,
+      `### Release\n\nMerging this pull request releases a ${bump} version titled "${title}", with the npm dist-tag \`${branch.distTag}\`.\n\n${notes}`,
     );
     return;
   }
@@ -73,7 +75,7 @@ async function release(): Promise<void> {
   const previousTag = tags.includes(`v${previous}`)
     ? `v${previous}`
     : undefined;
-  const { bump, notes } = combineChanges(
+  const { bump, notes, title } = combineChanges(
     (
       await mergedPullRequests(
         commitRange(previousTag, event.before),
@@ -104,12 +106,13 @@ async function release(): Promise<void> {
       `latest=${branch.major === undefined}`,
       `notes-file=${notesFile}`,
       `tag=${tag}`,
+      `title=${title}`,
       `version=${version}`,
       "",
     ].join("\n"),
   );
   report(
-    `### Release ${tag}\n\nReleasing version ${version} with the npm dist-tag \`${branch.distTag}\`, after ${previousTag ?? `version ${previous} of package.json`}.\n\n${notes}`,
+    `### Release ${tag}\n\nReleasing version ${version} titled "${title}", with the npm dist-tag \`${branch.distTag}\`, after ${previousTag ?? `version ${previous} of package.json`}.\n\n${notes}`,
   );
 }
 

@@ -16,4 +16,8 @@ export type Change = {
    * Number of the pull request.
    */
   number: number;
+  /**
+   * Release title of the change, such as `New feature: add X`.
+   */
+  title: string;
 };

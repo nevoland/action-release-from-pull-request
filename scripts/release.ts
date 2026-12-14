@@ -1,7 +1,13 @@
-import { compareVersions, git, latestVersion, parseVersion } from "#lib";
+import {
+  compareVersions,
+  git,
+  latestVersion,
+  newReleaseUrl,
+  parseVersion,
+} from "#lib";
 
 /**
- * Publishes a version of the action: tags the current commit with `vX.Y.Z`, moves the `vX` tag of its major version to it, and pushes both tags to `origin` at once. The local tags are only changed once the push succeeds.
+ * Publishes a version of the action: tags the current commit with `vX.Y.Z`, moves the `vX` tag of its major version to it, and pushes both tags to `origin` at once. The local tags are only changed once the push succeeds. Ends with the link to the GitHub page that creates the release of the tag.
  */
 async function publishVersion(): Promise<void> {
   const [argument] = process.argv.slice(2);
@@ -34,6 +40,11 @@ async function publishVersion(): Promise<void> {
   process.stdout.write(
     `Published ${tag} and moved ${majorTag} to commit ${commit.slice(0, 7)}.\n`,
   );
+  const [remote = ""] = await git("remote", "get-url", "origin");
+  const url = newReleaseUrl(remote, tag);
+  if (url !== undefined) {
+    process.stdout.write(`Create the GitHub release of ${tag}: ${url}\n`);
+  }
 }
 
 try {

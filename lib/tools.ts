@@ -12,6 +12,7 @@ export { git } from "./tools/git.ts";
 export { headingText } from "./tools/headingText.ts";
 export { latestVersion } from "./tools/latestVersion.ts";
 export { mergedPullRequests } from "./tools/mergedPullRequests.ts";
+export { newReleaseUrl } from "./tools/newReleaseUrl.ts";
 export { nextVersion } from "./tools/nextVersion.ts";
 export { parseBranch } from "./tools/parseBranch.ts";
 export { parseTitle } from "./tools/parseTitle.ts";

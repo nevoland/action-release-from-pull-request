@@ -1,3 +1,5 @@
+import type { Channel } from "./Channel.ts";
+
 /**
  * Branch that releases versions.
  */
@@ -7,15 +9,19 @@ export type Branch = {
    */
   distTag: string;
   /**
-   * Major version that a maintenance branch is limited to.
+   * Major version that a maintenance or prerelease branch is limited to.
    */
   major?: number;
   /**
-   * Minor version that a maintenance branch is limited to.
+   * Minor version that a maintenance or prerelease branch is limited to.
    */
   minor?: number;
   /**
    * Name of the branch.
    */
   name: string;
+  /**
+   * Version that a prerelease branch prepares, and its channel.
+   */
+  prerelease?: { channel: Channel; version: string };
 };

@@ -1,6 +1,7 @@
 import { expect, test } from "vitest";
 
 import { checkBump } from "./checkBump.ts";
+import { parsePrereleaseBranch } from "./parsePrereleaseBranch.ts";
 
 const main = { distTag: "latest", name: "main" };
 const major = { distTag: "release-1.x", major: 1, name: "1.x" };
@@ -32,3 +33,23 @@ test.each([
     );
   },
 );
+
+test.each([
+  ["major", "1.5.0-beta"],
+  ["major", "1.4.4-rc"],
+  ["minor", "1.4.4-rc"],
+] as const)("prevents a %s change into prerelease branch %s", (bump, name) => {
+  const branch = parsePrereleaseBranch(name) ?? main;
+  expect(() => checkBump(bump, branch)).toThrow(
+    `Branch ${name} prepares version ${name.split("-")[0]}, so it cannot take a ${bump} change.`,
+  );
+});
+
+test.each([
+  ["2.0.0-beta", "major"],
+  ["1.5.0-beta", "minor"],
+  ["1.4.4-rc", "patch"],
+] as const)("lets prerelease branch %s take a %s change", (name, bump) => {
+  const branch = parsePrereleaseBranch(name) ?? main;
+  expect(() => checkBump(bump, branch)).not.toThrow();
+});

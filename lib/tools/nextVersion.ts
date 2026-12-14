@@ -1,4 +1,5 @@
 import type { Branch, Bump } from "../types.ts";
+import { bumpVersion } from "./bumpVersion.ts";
 import { parseVersion } from "./parseVersion.ts";
 
 /**
@@ -15,20 +16,15 @@ export function nextVersion(
   bump: Bump,
   branch: Branch,
 ): string {
-  const [major, minor, patch] = parseVersion(previous);
-  const next =
-    bump === "major"
-      ? [major + 1, 0, 0]
-      : bump === "minor"
-        ? [major, minor + 1, 0]
-        : [major, minor, patch + 1];
+  const next = bumpVersion(previous, bump);
+  const [major, minor] = parseVersion(next);
   if (
-    (branch.major !== undefined && next[0] !== branch.major) ||
-    (branch.minor !== undefined && next[1] !== branch.minor)
+    (branch.major !== undefined && major !== branch.major) ||
+    (branch.minor !== undefined && minor !== branch.minor)
   ) {
     throw new Error(
-      `Branch ${branch.name} only releases versions ${branch.name}, but a ${bump} change from ${previous} gives ${next.join(".")}.`,
+      `Branch ${branch.name} only releases versions ${branch.name}, but a ${bump} change from ${previous} gives ${next}.`,
     );
   }
-  return next.join(".");
+  return next;
 }

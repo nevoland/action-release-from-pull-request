@@ -7,7 +7,7 @@ branding:
 
 inputs:
   mode:
-    description: "`release` publishes the pull requests merged since the previous tag, on push events. `check` validates the title and release notes of a pull request, on pull_request events."
+    description: "`release` publishes the pull requests merged since the previous tag, on push events. `check` validates the title and release notes of a pull request and what merging it releases, on pull_request events. `preview` publishes or stops the previews of a pull request labeled `preview`, on pull_request events."
     default: release
   npm-token:
     description: Token of the package registry. Leave empty to use npm trusted publishing.
@@ -18,14 +18,17 @@ inputs:
 
 outputs:
   version:
-    description: Released version, empty when nothing is released.
+    description: Released or preview version, empty when nothing is published.
     value: ${{ steps.compute.outputs.version }}
   tag:
     description: Tag of the released version, empty when nothing is released.
     value: ${{ steps.compute.outputs.tag }}
   dist-tag:
-    description: npm dist-tag of the released version.
+    description: npm dist-tag of the released or preview version.
     value: ${{ steps.compute.outputs.dist-tag }}
+  prerelease:
+    description: "`true` when the released version is a prerelease, from a prerelease branch such as `2.0.0-beta`."
+    value: ${{ steps.compute.outputs.prerelease }}
   release-url:
     description: Address of the GitHub release, in release mode only.
     value: ${{ steps.release.outputs.release-url }}
@@ -40,8 +43,9 @@ runs:
       env:
         GITHUB_TOKEN: ${{ inputs.github-token }}
         INPUT_MODE: ${{ inputs.mode }}
+        NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
     - name: Set package version
-      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      if: steps.compute.outputs.version != ''
       shell: bash
       run: |
         npm pkg set "version=$VERSION"
@@ -59,16 +63,17 @@ runs:
     - name: Draft release
       if: inputs.mode == 'release' && steps.compute.outputs.version != ''
       shell: bash
-      run: gh release create "$TAG" --verify-tag --draft --title "$TITLE" --notes-file "$NOTES_FILE"
+      run: gh release create "$TAG" --verify-tag --draft --prerelease="$PRERELEASE" --title "$TITLE" --notes-file "$NOTES_FILE"
       env:
         GH_REPO: ${{ github.repository }}
         GH_TOKEN: ${{ inputs.github-token }}
         NOTES_FILE: ${{ steps.compute.outputs.notes-file }}
+        PRERELEASE: ${{ steps.compute.outputs.prerelease }}
         TAG: ${{ steps.compute.outputs.tag }}
         TITLE: ${{ steps.compute.outputs.title }}
     - name: Publish package
       id: publish
-      if: inputs.mode == 'release' && steps.compute.outputs.version != ''
+      if: steps.compute.outputs.version != ''
       shell: bash
       run: npm publish --tag "$DIST_TAG"
       env:
@@ -86,6 +91,21 @@ runs:
         GH_TOKEN: ${{ inputs.github-token }}
         LATEST: ${{ steps.compute.outputs.latest }}
         TAG: ${{ steps.compute.outputs.tag }}
+    - name: Remove dist-tag
+      if: inputs.mode == 'preview' && steps.compute.outputs.preview == 'stop'
+      shell: bash
+      run: npm dist-tag rm "$PACKAGE_NAME" "$DIST_TAG" || echo "::warning::The npm dist-tag $DIST_TAG of $PACKAGE_NAME could not be removed. With npm trusted publishing, allow npm dist-tag on the trusted publisher of the package."
+      env:
+        DIST_TAG: ${{ steps.compute.outputs.dist-tag }}
+        NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
+        PACKAGE_NAME: ${{ steps.compute.outputs.package-name }}
+    - name: Comment preview
+      if: inputs.mode == 'preview' && steps.compute.outputs.comment-file != ''
+      shell: bash
+      run: node "$GITHUB_ACTION_PATH/src/comment.ts"
+      env:
+        COMMENT_FILE: ${{ steps.compute.outputs.comment-file }}
+        GITHUB_TOKEN: ${{ inputs.github-token }}
     - name: Remove tag and release
       if: failure() && steps.tag.outcome == 'success' && steps.publish.outcome != 'success'
       shell: bash

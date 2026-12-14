@@ -5,9 +5,13 @@ import type { PullRequest } from "./PullRequest.ts";
  */
 export type MergedPullRequest = PullRequest & {
   /**
-   * Branch the pull request targets.
+   * Branch the pull request targets, and its repository.
    */
-  base: { ref: string };
+  base: { ref: string; repo: { full_name: string } };
+  /**
+   * Branch the pull request comes from, and its repository, which is a fork for a pull request from a fork, or `null` if the fork is deleted.
+   */
+  head: { ref: string; repo: { full_name: string } | null };
   /**
    * Date the pull request was merged, or `null` if it is not merged.
    */

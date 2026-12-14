@@ -2,7 +2,9 @@
 export type { Branch } from "./types/Branch.ts";
 export type { Bump } from "./types/Bump.ts";
 export type { Change } from "./types/Change.ts";
+export type { Channel } from "./types/Channel.ts";
 export type { Event } from "./types/Event.ts";
 export type { MergedPullRequest } from "./types/MergedPullRequest.ts";
+export type { PrereleaseBranch } from "./types/PrereleaseBranch.ts";
 export type { PullRequest } from "./types/PullRequest.ts";
 export type { Title } from "./types/Title.ts";

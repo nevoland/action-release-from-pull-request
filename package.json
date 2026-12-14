@@ -19,7 +19,8 @@
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
     "lint": "oxlint && tsc --noEmit",
-    "lint:fix": "oxlint --fix && oxfmt"
+    "lint:fix": "oxlint --fix && oxfmt",
+    "release": "node scripts/release.ts"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",

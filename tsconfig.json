@@ -20,5 +20,5 @@
     "noFallthroughCasesInSwitch": true,
     "verbatimModuleSyntax": true
   },
-  "include": ["lib", "src", "*.ts"]
+  "include": ["lib", "scripts", "src", "*.ts"]
 }

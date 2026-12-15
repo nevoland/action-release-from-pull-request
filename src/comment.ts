@@ -1,7 +1,12 @@
 import { readFileSync } from "node:fs";
 
 import type { Event } from "#lib";
-import { PREVIEW_MARKER, upsertComment, variable } from "#lib";
+import {
+  PREVIEW_MARKER,
+  escapeCommandData,
+  upsertComment,
+  variable,
+} from "#lib";
 
 /**
  * Creates or updates the preview comment of the pull request of the event, from the file that the preview mode wrote.
@@ -24,7 +29,7 @@ try {
   await comment();
 } catch (error) {
   console.error(
-    `::error::${error instanceof Error ? error.message : String(error)}`,
+    `::error::${escapeCommandData(error instanceof Error ? error.message : String(error))}`,
   );
   process.exitCode = 1;
 }

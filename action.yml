@@ -45,7 +45,7 @@ runs:
         INPUT_MODE: ${{ inputs.mode }}
         NODE_AUTH_TOKEN: ${{ inputs.npm-token }}
     - name: Set package version
-      if: steps.compute.outputs.version != ''
+      if: (inputs.mode == 'release' || inputs.mode == 'preview') && steps.compute.outputs.version != ''
       shell: bash
       run: |
         npm pkg set "version=$VERSION"
@@ -73,7 +73,7 @@ runs:
         TITLE: ${{ steps.compute.outputs.title }}
     - name: Publish package
       id: publish
-      if: steps.compute.outputs.version != ''
+      if: (inputs.mode == 'release' || inputs.mode == 'preview') && steps.compute.outputs.version != ''
       shell: bash
       run: npm publish --tag "$DIST_TAG"
       env:

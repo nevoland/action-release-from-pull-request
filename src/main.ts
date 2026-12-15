@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 
 import type { Event } from "#lib";
-import { parseBranch, variable } from "#lib";
+import { escapeCommandData, parseBranch, variable } from "#lib";
 
 import { check } from "./check.ts";
 import { preview } from "./preview.ts";
@@ -55,7 +55,7 @@ try {
   await run();
 } catch (error) {
   console.error(
-    `::error::${error instanceof Error ? error.message : String(error)}`,
+    `::error::${escapeCommandData(error instanceof Error ? error.message : String(error))}`,
   );
   process.exitCode = 1;
 }

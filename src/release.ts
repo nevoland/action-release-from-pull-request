@@ -7,6 +7,7 @@ import {
   analyzePullRequest,
   checkBump,
   checkChannel,
+  checkEdits,
   checkPromotion,
   checkReserved,
   checkTarget,
@@ -44,7 +45,7 @@ type Release = {
  *
  * @param event The push event.
  * @param branch The pushed branch.
- * @throws If the repository is a shallow clone, or if the branch cannot release.
+ * @throws If the repository is a shallow clone, if the branch cannot release, or if someone who cannot write to the repository edited the title or description of a released pull request after its merge.
  */
 export async function release(event: Event, branch: Branch): Promise<void> {
   const [shallow] = await git("rev-parse", "--is-shallow-repository");
@@ -108,6 +109,7 @@ async function stable(
     branch,
     previous,
   );
+  await checkEdits(pullRequests);
   const { bump, notes, title } = combineChanges(
     pullRequests.map(analyzePullRequest),
   );
@@ -147,14 +149,14 @@ async function prerelease(
   checkChannel(branch, branches);
   checkTarget(branch, tags, branches, packageVersion);
   const previousTag = latestReleaseTag(reachable);
+  const pullRequests = await releasedPullRequestList(
+    commitRange(previousTag, event.before),
+    branch,
+    packageVersion,
+  );
+  await checkEdits(pullRequests);
   const { bump, notes, title } = combineChanges(
-    (
-      await releasedPullRequestList(
-        commitRange(previousTag, event.before),
-        branch,
-        packageVersion,
-      )
-    ).map(analyzePullRequest),
+    pullRequests.map(analyzePullRequest),
   );
   if (bump === undefined) {
     report(

@@ -16,4 +16,8 @@ export type MergedPullRequest = PullRequest & {
    * Date the pull request was merged, or `null` if it is not merged.
    */
   merged_at: string | null;
+  /**
+   * Global identifier of the pull request in the GitHub GraphQL API.
+   */
+  node_id: string;
 };

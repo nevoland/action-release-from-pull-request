@@ -98,7 +98,7 @@ To publish previews of open pull requests, add the third workflow of [Previews](
 - In release mode, check out the repository with `fetch-depth: 0`, so that its tags and history are available. Check mode needs no checkout: it reads the pull request from the event, and the branches, tags, pull requests and `package.json` version of the repository from the GitHub API, with `contents: read` and `pull-requests: read`.
 - Set up Node 22.18 or later, which runs TypeScript files directly. Trusted publishing needs npm 11.5.1 or later, which recent releases of Node 24 and later include, but not Node 22.
 - Give `actions/setup-node` the `registry-url` of the package registry.
-- In release mode, grant `contents: write` (tag and release), `pull-requests: read`, and `id-token: write` for trusted publishing. Add `packages: write` to publish to GitHub Packages.
+- In release mode, grant `contents: write` (tag, release, and permissions of the accounts that edit a pull request after its merge), `pull-requests: read`, and `id-token: write` for trusted publishing. Add `packages: write` to publish to GitHub Packages.
 - If a ruleset protects `v*` tags, pass a token allowed to bypass it as `github-token`.
 
 ### Authentication
@@ -358,7 +358,10 @@ With npm trusted publishing, register this workflow as another trusted publisher
 
 ## How a release runs
 
-1. The action lists the commits since the previous tag, finds their merged pull requests, and combines their version bumps and release notes. Pull requests merged during a cancelled or failed run are therefore released by the next one.
+1. The action lists the commits since the previous tag, finds the pull requests merged in the repository that brought them, and combines their version bumps and release notes. Pull requests merged during a cancelled or failed run are therefore released by the next one.
+
+   The release stops if someone who cannot write to the repository, such as the author of a pull request from a fork, edited the title or description of one of these pull requests after its merge, since nobody reviewed that text. Someone who can write to the repository then checks the title or description, changes it to accept it, since saving it unchanged records no edit, and reruns the workflow. A bot that updates a pull request it opened, such as Dependabot or Renovate, does not stop the release. Check mode cannot read the permissions of the repository, so only the release stops.
+
 2. It sets the version in `package.json`, and removes `private`.
 3. It creates the `vX.Y.Z` tag on the released commit.
 4. It creates a draft GitHub release on that tag, with the release title and notes, marked as a prerelease when it comes from a prerelease branch.

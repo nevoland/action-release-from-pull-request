@@ -1,8 +1,9 @@
 import type { MergedPullRequest } from "../types.ts";
 import { commitPullRequestList } from "./commitPullRequestList.ts";
+import { variable } from "./variable.ts";
 
 /**
- * Lists the merged pull requests that brought some commits, with the GitHub API. It asks for ten commits at a time, since GitHub refuses too many concurrent requests.
+ * Lists the pull requests merged in the repository of the workflow that brought some commits, with the GitHub API. It asks for ten commits at a time, since GitHub refuses too many concurrent requests. A pull request merged in another repository, such as a fork that shares the commits, never counts, since nobody reviewed it in this one.
  *
  * @param commits The commit hashes, oldest first.
  * @param counts Whether a pull request merged into a branch counts, from the name of the branch.
@@ -13,6 +14,7 @@ export async function mergedPullRequestList(
   commits: string[],
   counts: (ref: string) => boolean,
 ): Promise<MergedPullRequest[]> {
+  const repository = variable("GITHUB_REPOSITORY").toLowerCase();
   const batches = Array.from(
     { length: Math.ceil(commits.length / 10) },
     (_, index) => commits.slice(index * 10, (index + 1) * 10),
@@ -27,7 +29,9 @@ export async function mergedPullRequestList(
     )
   ).filter(
     (pullRequest) =>
-      pullRequest.merged_at != null && counts(pullRequest.base.ref),
+      pullRequest.merged_at != null &&
+      pullRequest.base.repo.full_name.toLowerCase() === repository &&
+      counts(pullRequest.base.ref),
   );
   return pullRequests.filter(
     (pullRequest, index) =>

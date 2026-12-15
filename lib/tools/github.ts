@@ -1,12 +1,12 @@
 import { variable } from "./variable.ts";
 
 /**
- * Sends a request to the GitHub REST API about the repository of the workflow.
+ * Sends a request to the GitHub API, by default about the repository of the workflow.
  *
- * @param path The path of the endpoint after the repository, such as `/commits/abc123/pulls`, or the full address of a page returned by the API.
+ * @param path The path of the REST endpoint after the repository, such as `/commits/abc123/pulls`, or a full address, such as that of a page returned by the API or of the GraphQL endpoint.
  * @param options The method of the request, `GET` by default, and its JSON body.
  * @returns A promise of the parsed JSON response and of the address of its next page, if any.
- * @throws If the request fails.
+ * @throws If the request fails, with the status of the response, if any, in the `status` property of the error.
  */
 export async function github<Data>(
   path: string,
@@ -26,8 +26,11 @@ export async function github<Data>(
     method,
   });
   if (!response.ok) {
-    throw new Error(
-      `The GitHub request ${method} ${url} failed with status ${response.status}: ${await response.text()}`,
+    throw Object.assign(
+      new Error(
+        `The GitHub request ${method} ${url} failed with status ${response.status}: ${await response.text()}`,
+      ),
+      { status: response.status },
     );
   }
   return {

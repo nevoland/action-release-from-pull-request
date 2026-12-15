@@ -29,6 +29,15 @@ test.each([
     false,
     "Performance improvement: speed up `parse`",
   ],
+  [
+    {
+      description: "typo",
+      scope: "a\nnotes-file=/proc/self/environ\r\nz=",
+      type: "fix",
+    },
+    false,
+    "Bug fix (a notes-file=/proc/self/environ z=): typo",
+  ],
 ])("formats %j", (title, breaking, expected) => {
   expect(changeTitle({ ...title, breaking }, breaking)).toBe(expected);
 });

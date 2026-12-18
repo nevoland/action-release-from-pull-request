@@ -1,3 +1,4 @@
+/// <reference types="vitest/config" />
 import { resolve } from "node:path";
 
 import { defineConfig } from "vite";
@@ -21,4 +22,24 @@ export default defineConfig({
       rootPath: resolve("lib/tools"),
     }),
   ],
+  test: {
+    coverage: {
+      exclude: [
+        "lib/constants.ts",
+        "lib/main.ts",
+        "lib/tools.ts",
+        "lib/types.ts",
+      ],
+      include: ["lib/**/*.ts"],
+      reporter: ["text"],
+      thresholds: {
+        // Raised by `npm test` whenever coverage improves, toward a goal of 80%
+        autoUpdate: true,
+        branches: 88.21,
+        functions: 87.4,
+        lines: 88.23,
+        statements: 87.5,
+      },
+    },
+  },
 });

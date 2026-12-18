@@ -1,2 +1,17 @@
+# Logs and build artefacts
+logs
+*.log
+npm-debug.log*
 node_modules
+*.local
+/coverage
+
+# Editor directories and files
+.nova
+.idea
 .DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?

@@ -9,9 +9,42 @@ export default defineConfig({
   },
   overrides: [
     {
-      files: ["**/*.test.ts"],
+      files: ["**/*.test.ts", "**/*.test.tsx"],
       plugins: ["vitest"],
       rules: {
+        // Unit tests never simulate a browser (see CONTRIBUTING.md): reject
+        // DOM simulation packages and test environment comments.
+        "no-restricted-imports": [
+          "error",
+          {
+            patterns: [
+              {
+                group: [
+                  "@happy-dom/**",
+                  "global-jsdom",
+                  "global-jsdom/**",
+                  "happy-dom",
+                  "happy-dom/**",
+                  "jsdom",
+                  "jsdom/**",
+                  "jsdom-global",
+                  "jsdom-global/**",
+                  "linkedom",
+                  "linkedom/**",
+                ],
+                message:
+                  "Unit tests run in Node and never simulate a browser: see CONTRIBUTING.md.",
+              },
+            ],
+          },
+        ],
+        "no-warning-comments": [
+          "error",
+          {
+            location: "anywhere",
+            terms: ["@jest-environment", "@vitest-environment"],
+          },
+        ],
         "vitest/no-commented-out-tests": "error",
         "vitest/no-identical-title": "error",
         "vitest/no-import-node-test": "error",
@@ -28,7 +61,20 @@ export default defineConfig({
     "id-length": [
       "error",
       {
-        exceptions: ["_", "a", "b", "fs", "i", "id", "io", "j", "on", "to"],
+        exceptions: [
+          "_",
+          "a",
+          "b",
+          "fs",
+          "i",
+          "id",
+          "io",
+          "j",
+          "on",
+          "to",
+          "x",
+          "y",
+        ],
         min: 3,
         properties: "never",
       },
@@ -36,8 +82,13 @@ export default defineConfig({
     "import/extensions": ["error", "always", { ignorePackages: true }],
     "import/no-duplicates": "error",
     "no-console": ["error", { allow: ["warn", "error"] }],
+    "no-irregular-whitespace": [
+      "error",
+      { skipStrings: true, skipTemplates: true },
+    ],
     "no-param-reassign": "error",
     "no-sequences": "error",
+    // Same convention as TypeScript's `noUnusedParameters`.
     "no-unused-vars": ["error", { argsIgnorePattern: "^_" }],
     "no-var": "error",
     "object-shorthand": ["error", "properties"],

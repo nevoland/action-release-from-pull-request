@@ -8,24 +8,29 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "https://github.com/nevoland/action-release-from-pull-request.git"
+    "url": "git+https://github.com/nevoland/action-release-from-pull-request.git"
   },
   "imports": {
     "#lib": "./lib/main.ts"
   },
   "scripts": {
-    "dev:test": "vitest",
-    "test": "npm run lint && npm run format && vitest run",
+    "dev:test": "vitest --update",
+    "test": "npm run lint && npm run format && npm run test:unit:coverage",
+    "test:unit": "vitest run",
+    "test:unit:coverage": "vitest run --coverage",
     "format": "oxfmt --check",
     "format:fix": "oxfmt",
     "lint": "oxlint && tsc --noEmit",
     "lint:fix": "oxlint --fix && oxfmt",
-    "release": "node scripts/release.ts"
+    "release": "node scripts/release.ts",
+    "setup:github": "setup-github"
   },
   "devDependencies": {
     "@types/node": "^26.6.12",
+    "@vitest/coverage-v8": "^5.1.2",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
+    "setup-github": "^1.6.1",
     "typescript": "^7.0.2",
     "vite": "^8.4.2",
     "vite-plugin-module-list": "^3.0.0",

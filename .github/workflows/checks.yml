@@ -2,14 +2,14 @@ name: Checks
 
 on:
   pull_request:
-    paths-ignore:
-      - "**.md"
+  merge_group:
 
 permissions:
   contents: read
 
 concurrency:
-  group: checks-${{ github.event.pull_request.number }}
+  # In the merge queue, the ref of each queued pull request
+  group: checks-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -19,12 +19,20 @@ jobs:
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          fetch-depth: 2
+      - name: Detect changes
+        id: changes
+        uses: ./.github/actions/changes
       - name: Set up Node
+        if: steps.changes.outputs.relevant
         uses: actions/setup-node@v7
         with:
           node-version-file: .nvmrc
           cache: npm
       - name: Install dependencies
+        if: steps.changes.outputs.relevant
         run: npm ci
       - name: Run tests
+        if: steps.changes.outputs.relevant
         run: npm test

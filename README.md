@@ -390,6 +390,14 @@ If a step fails before the package is published, the action deletes the tag and 
 
 In check mode, the outputs are empty. The job summary shows whether merging the pull request releases a major, minor or patch version, with its release title and notes. The exact version is computed when the pull request is merged, since it depends on the pull requests merged before. Against a prerelease branch, the summary shows the prerelease that merging publishes; for a promotion, the prepared version with the notes of all the pull requests it carries.
 
+## Repository variables
+
+The workflows of this repository read this variable:
+
+- `BOT_CLIENT_ID`: Client identifier of the `nevoland` GitHub App, stored with its `BOT_PRIVATE_KEY` secret by `setup-github --bots` (see [Bots](https://github.com/nevoland/setup-github#bots)). Without it, Dependabot updates don't merge on their own, and "Update Node" doesn't run.
+
+`npm run setup:github` deletes the repository variables that the [`variables`](https://github.com/nevoland/setup-github#repository-settings) of `.github/repository-settings.json` don't list, apart from the credentials of bots.
+
 ## Contributing
 
 [CONTRIBUTING.md](CONTRIBUTING.md) describes how to set up, test and release this project, and the conventions its code follows.
